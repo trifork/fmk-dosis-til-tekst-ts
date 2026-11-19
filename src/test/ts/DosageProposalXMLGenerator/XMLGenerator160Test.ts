@@ -108,6 +108,127 @@ describe('XML160Generator M+M+A+N', () => {
         await validateXml(xml);
     });
 
+    it('should interpret duration in days from supplementaryText', async () => {
+        const generator = new XML160Generator();
+        const xml = generator.generateXml([new DosagePeriod('M+M+A+N', '1', 1, beginDate, undefined)], 'tablet', 'tabletter', 'i 10 dage');
+        expect(formatXml(xml)).to.equal(`<Dosage xmlns="http://fmk-teknik.dk/160">
+    <UnitTexts>
+        <Singular>tablet</Singular>
+        <Plural>tabletter</Plural>
+    </UnitTexts>
+    <DosagePeriod>
+        <PeriodLength>10</PeriodLength>
+        <Fixed>
+            <IterationInterval>1</IterationInterval>
+            <Day>
+                <Index>1</Index>
+                <Dosage>
+                    <PartOfDayDosage>
+                        <Morning>
+                            <Quantity>1</Quantity>
+                        </Morning>
+                    </PartOfDayDosage>
+                </Dosage>
+            </Day>
+        </Fixed>
+    </DosagePeriod>
+</Dosage>`);
+        expectFixed(xml)
+        await validateXml(xml);
+    });
+
+    it('should interpret duration in weeks from supplementaryText', async () => {
+        const generator = new XML160Generator();
+        const xml = generator.generateXml([new DosagePeriod('M+M+A+N', '1', 1, beginDate, undefined)], 'tablet', 'tabletter', 'i 2 uger');
+        expect(formatXml(xml)).to.equal(`<Dosage xmlns="http://fmk-teknik.dk/160">
+    <UnitTexts>
+        <Singular>tablet</Singular>
+        <Plural>tabletter</Plural>
+    </UnitTexts>
+    <DosagePeriod>
+        <PeriodLength>14</PeriodLength>
+        <Fixed>
+            <IterationInterval>1</IterationInterval>
+            <Day>
+                <Index>1</Index>
+                <Dosage>
+                    <PartOfDayDosage>
+                        <Morning>
+                            <Quantity>1</Quantity>
+                        </Morning>
+                    </PartOfDayDosage>
+                </Dosage>
+            </Day>
+        </Fixed>
+    </DosagePeriod>
+</Dosage>`);
+        expectFixed(xml)
+        await validateXml(xml);
+    });
+
+    it('should interpret duration and keep remaining supplementaryText after', async () => {
+        const generator = new XML160Generator();
+        const xml = generator.generateXml([new DosagePeriod('M+M+A+N', '1', 1, beginDate, undefined)], 'tablet', 'tabletter', 'i 1 uge, efter et måltid');
+        expect(formatXml(xml)).to.equal(`<Dosage xmlns="http://fmk-teknik.dk/160">
+    <UnitTexts>
+        <Singular>tablet</Singular>
+        <Plural>tabletter</Plural>
+    </UnitTexts>
+    <DosagePeriod>
+        <PeriodLength>7</PeriodLength>
+        <Fixed>
+            <Instruction>
+                <FreeText>efter et måltid</FreeText>
+            </Instruction>
+            <IterationInterval>1</IterationInterval>
+            <Day>
+                <Index>1</Index>
+                <Dosage>
+                    <PartOfDayDosage>
+                        <Morning>
+                            <Quantity>1</Quantity>
+                        </Morning>
+                    </PartOfDayDosage>
+                </Dosage>
+            </Day>
+        </Fixed>
+    </DosagePeriod>
+</Dosage>`);
+        expectFixed(xml)
+        await validateXml(xml);
+    });
+
+    it('should interpret duration and keep remaining supplementaryText before', async () => {
+        const generator = new XML160Generator();
+        const xml = generator.generateXml([new DosagePeriod('M+M+A+N', '1', 1, beginDate, undefined)], 'tablet', 'tabletter', 'ved et måltid i 5 dage');
+        expect(formatXml(xml)).to.equal(`<Dosage xmlns="http://fmk-teknik.dk/160">
+    <UnitTexts>
+        <Singular>tablet</Singular>
+        <Plural>tabletter</Plural>
+    </UnitTexts>
+    <DosagePeriod>
+        <PeriodLength>5</PeriodLength>
+        <Fixed>
+            <Instruction>
+                <FreeText>ved et måltid</FreeText>
+            </Instruction>
+            <IterationInterval>1</IterationInterval>
+            <Day>
+                <Index>1</Index>
+                <Dosage>
+                    <PartOfDayDosage>
+                        <Morning>
+                            <Quantity>1</Quantity>
+                        </Morning>
+                    </PartOfDayDosage>
+                </Dosage>
+            </Day>
+        </Fixed>
+    </DosagePeriod>
+</Dosage>`);
+        expectFixed(xml)
+        await validateXml(xml);
+    });
 
     it('should handle M dose', async () => {
         const generator = new XML160Generator();

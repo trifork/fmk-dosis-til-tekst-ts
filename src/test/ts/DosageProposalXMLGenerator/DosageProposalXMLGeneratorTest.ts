@@ -62,7 +62,7 @@ describe('generateXMLSnippet dosagetranslation values for M+M+A+N', () => {
 
     it('should handle M+M+A+N dose with fmkversion="FMK160"', () => {
         const snippet = DosageProposalXMLGenerator.generateXMLSnippet('M+M+A+N', '1', '1+2+3+4', 'tablet', 'tabletter', 'tages med rigeligt vand', beginDates, [undefined], "FMK160", dosageProposalXMLGeneratorVersion);
-        expect(snippet.getLongDosageTranslation()).to.equal("Dosering fra 01-01-2010:\n1 tablet morgen, 2 tabletter middag, 3 tabletter aften og 4 tabletter nat - hver dag\nInstruks: tages med rigeligt vand");
+        expect(snippet.getLongDosageTranslation()).to.equal("Dosering fra 01-01-2010:\n1 tablet morgen, 2 tabletter middag, 3 tabletter aften og 4 tabletter nat. Instruks: Tages med rigeligt vand");
         expect(snippet.getShortDosageTranslation()).to.be.undefined;
     });
 

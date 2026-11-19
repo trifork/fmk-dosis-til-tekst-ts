@@ -14,6 +14,17 @@ export class XML160Generator extends AbstractXMLGenerator implements XMLGenerato
     }
 
     public generateXml(periods: DosagePeriod[], unitTextSingular: string, unitTextPlural: string, supplementaryText?: string): string {
+        let durationInDays: number | undefined;
+        if (periods.length === 1 && supplementaryText) {
+            const duration = /(?:^|[.,;])?\s*\bi\s+(\d+)\s+(dag|dage|uge|uger)\b[.,;]?/i.exec(supplementaryText);
+            if (duration) {
+                durationInDays = Number(duration[1]) * (/uge|uger/i.test(duration[2]) ? 7 : 1);
+                supplementaryText = supplementaryText.replace(duration[0], "").trim();
+            }
+        } else if (periods.length > 1) {
+            // Keep duration text in multi-period instructions because it cannot be unambiguously assigned to one period.
+        }
+
         const fmk160: Namespace = {
             prefix: "",
             uri: "http://fmk-teknik.dk/160"
@@ -41,7 +52,7 @@ export class XML160Generator extends AbstractXMLGenerator implements XMLGenerato
                     ]
                 }),
                 ...periods.map(p =>
-                    this.mapDosagePeriod(p, supplementaryText)
+                    this.mapDosagePeriod(p, supplementaryText, durationInDays)
                 )
             ]
         });
@@ -51,10 +62,10 @@ export class XML160Generator extends AbstractXMLGenerator implements XMLGenerato
         return rendered;
     }
 
-    private mapDosagePeriod(period: DosagePeriod, supplementaryText: string): XmlElement {
+    private mapDosagePeriod(period: DosagePeriod, supplementaryText: string, durationInDays?: number): XmlElement {
         return element("DosagePeriod", {
             children: [
-                ...maybe(!!(period.beginDate && period.endDate), () => this.mapPeriodLength(period)),
+                ...maybe(durationInDays !== undefined || !!(period.beginDate && period.endDate), () => this.mapPeriodLength(period, durationInDays)),
                 element(period.getType() === "PN"
                     ? "PRN"
                     : "Fixed", {
@@ -80,10 +91,10 @@ export class XML160Generator extends AbstractXMLGenerator implements XMLGenerato
         });
     }
 
-    private mapPeriodLength(period: DosagePeriod) {
+    private mapPeriodLength(period: DosagePeriod, durationInDays?: number) {
         return element("PeriodLength", {
             children: [
-                text((diffInDays(period.beginDate, period.endDate) + 1).toString())
+                text((durationInDays ?? (diffInDays(period.beginDate, period.endDate) + 1)).toString())
             ]
         })
     }
