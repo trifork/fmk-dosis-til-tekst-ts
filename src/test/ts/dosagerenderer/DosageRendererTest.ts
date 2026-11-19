@@ -40,7 +40,7 @@ describe('DosageRendererTest', () => {
             const dosageRenderer = new DefaultDosageRendererFactory().getDosageRenderer({ oneLine: true });
 
             expect(dosageRenderer.render(dosage))
-                .to.equal(`1 tablet ubegrænset antal gange på valgfri dag mindst ${duration} imellem doser`);
+                .to.equal(`1 tablet pr. døgn kontinuerligt på valgfri dag, mindst ${duration} imellem doser`);
         });
     });
 
