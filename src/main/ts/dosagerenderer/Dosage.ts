@@ -129,6 +129,13 @@ export interface DayUnspecified {
 }
 
 export interface WeekType {
+    /**
+      * @isInt Index must be specified in whole weeks
+      * @minimum 1
+      * @maximum 53
+      * @description The index of the week in the period. Must be between 1 and 53.
+      */
+    Index?: number;
     Weekday: Weekday[];
 }
 

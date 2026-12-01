@@ -41,6 +41,12 @@ export class DosageRenderingTreeBuilder {
         for (const period of (dosage.DosagePeriod || [])) {
             for (const ds of [period.Fixed, period.PRN].filter(Boolean)) {
 
+                ds.Week?.forEach((week, index) => {
+                    if (week.Index == null) {
+                        week.Index = index + 1;
+                    }
+                });
+
                 if (ds.Restriction?.MaximumDailyDose) {
                     const unlimitedDayDosages = findProperties(ds, "UnlimitedDayDosage") as UnlimitedDosageType[];
                     for (const unlimitedDayDosage of unlimitedDayDosages) {
@@ -121,8 +127,11 @@ export class DosageRenderingTreeBuilder {
                         const onlyDay1 = this.compact.OnlyDay1
                             && this.isOnlyFirstDayDosage(period.Fixed, !!period.PeriodLengthFreeText, period.PeriodLength)
                             && this.isOnlyFirstDayDosage(period.PRN, !!period.PeriodLengthFreeText, period.PeriodLength);
+                        const onlyWeek1 = this.compact.OnlyDay1
+                            && this.isOnlyFirstWeekDosage(period.Fixed, period.PeriodLength)
+                            && this.isOnlyFirstWeekDosage(period.PRN, period.PeriodLength);
 
-                        if (!onlyDay1 && !this.oneLine) {
+                        if (!onlyDay1 && !onlyWeek1 && !this.oneLine) {
                             this.renderIteration(headerCtx, period.Fixed || period.PRN)
                         }
                     }
@@ -136,16 +145,17 @@ export class DosageRenderingTreeBuilder {
                         }
 
                         const onlyDay1 = this.compact.OnlyDay1 && this.isOnlyFirstDayDosage(dosageStructure, !!period.PeriodLengthFreeText, period.PeriodLength);
+                        const onlyWeek1 = this.compact.OnlyDay1 && this.isOnlyFirstWeekDosage(dosageStructure, period.PeriodLength);
 
                         if (separateHeadersForFixedAndPRN) {
                             this.renderDosagePeriodHeader(headerCtx, period, index === 0, validFrom);
-                            if (!onlyDay1) {
+                            if (!onlyDay1 && !onlyWeek1) {
                                 // Not just day 1 -> put iteration in header
                                 this.renderIteration(headerCtx, dosageStructure);
                             }
                         }
 
-                        this.renderDosageStructure(pCtx, dosageStructure, onlyDay1, isPRN);
+                        this.renderDosageStructure(pCtx, dosageStructure, onlyDay1, onlyWeek1, isPRN);
                     }
                 }
 
@@ -273,7 +283,7 @@ export class DosageRenderingTreeBuilder {
         ctx.append("dosering ikke angivet");
     }
 
-    private renderDosageStructure(ctx: RenderingContext, dosageStructure: DosageStructure, onlyDay1: boolean, prn: boolean) {
+    private renderDosageStructure(ctx: RenderingContext, dosageStructure: DosageStructure, onlyDay1: boolean, onlyWeek1: boolean, prn: boolean) {
 
         const dotSeparatedCtx = ctx.begin({ name: "dosage-structure", join: "dot" });
         const commaSeparatedCtx = dotSeparatedCtx.begin({ name: "dosage-structure", join: "comma" });
@@ -283,7 +293,7 @@ export class DosageRenderingTreeBuilder {
             this.renderDays(onlyDay1, dosageStructure, coreCtx, prn);
 
         } else if (dosageStructure.Week) {
-            this.renderWeeks(dosageStructure, coreCtx, prn);
+            this.renderWeeks(onlyWeek1, dosageStructure, coreCtx, prn);
 
         } else if (dosageStructure.UnspecifiedDay) {
             this.renderDosageChoice(coreCtx, dosageStructure.UnspecifiedDay.Dosage, prn);
@@ -339,21 +349,25 @@ export class DosageRenderingTreeBuilder {
         }
     }
 
-    private renderWeeks(dosageStructure: DosageStructure, ctx: RenderingContext, prn: boolean) {
+    private renderWeeks(onlyWeek1: boolean, dosageStructure: DosageStructure, ctx: RenderingContext, prn: boolean) {
+        const weeks = onlyWeek1
+            ? dosageStructure.Week.filter(week => week.Index === 1)
+            : dosageStructure.Week;
         const weekdayLabels = new Set(
-            dosageStructure.Week.flatMap(week => week.Weekday.map(weekday => weekday.Label)
+            weeks.flatMap(week => week.Weekday.map(weekday => weekday.Label)
             )
         );
         const singleWeekday = weekdayLabels.size === 1
             ? DosageRenderingTreeBuilder.WEEKDAY_NAMES[weekdayLabels.values().next().value]
             : undefined;
 
-        const weekdayAtEnd = this.oneLine && dosageStructure.IterationInterval && singleWeekday;
+        const weekdayAtEnd = this.oneLine && dosageStructure.IterationInterval && singleWeekday && (onlyWeek1 || weeks.length === 1);
 
         if (weekdayAtEnd) {
             // Weekday will be mentioned at end, so we need a list, not a definition list
             const listCtx = ctx.begin({ join: "comma-and" });
-            for (const week of dosageStructure.Week) {
+            for (const week of weeks) {
+                if (onlyWeek1 && week.Index !== 1) continue;
                 for (const weekDay of week.Weekday) {
                     const weekDayCtx = listCtx.begin();
 
@@ -365,9 +379,11 @@ export class DosageRenderingTreeBuilder {
             }
         } else {
             const defListCtx = ctx.beginDefinitionList();
-            for (const week of dosageStructure.Week) {
+            for (const week of weeks) {
+                if (onlyWeek1 && week.Index !== 1) continue;
                 for (const weekDay of week.Weekday) {
-                    const defDataCtx = defListCtx.beginDefinition({ term: `${DosageRenderingTreeBuilder.WEEKDAY_NAMES[weekDay.Label]}` });
+                    const weekLabel = onlyWeek1 ? "" : `uge ${week.Index}, `;
+                    const defDataCtx = defListCtx.beginDefinition({ term: `${weekLabel}${DosageRenderingTreeBuilder.WEEKDAY_NAMES[weekDay.Label]}` });
 
                     // For week days, it seems misleading to add "dagligt" to each day when dosage is "once per day"
                     const onlyOneTimePerDay = weekDay.Dosage.TimesPerDayDosage?.TimesPerDay === 1;
@@ -393,6 +409,8 @@ export class DosageRenderingTreeBuilder {
                     ctx.append(`hver ${weekIteration}. uge`);
                 }
             }
+        } else if (onlyWeek1 && dosageStructure.IterationInterval > 7) {
+            ctx.append(`hver ${dosageStructure.IterationInterval / 7}. uge`);
         }
     }
 
@@ -415,6 +433,24 @@ export class DosageRenderingTreeBuilder {
                 // Non-iterated
                 return periodLength === 1;
             }
+        }
+    }
+
+    isOnlyFirstWeekDosage(dosageStructure: DosageStructure, periodLength?: number) {
+        if (!dosageStructure) {
+            return true;
+        }
+
+        if (dosageStructure.Week) {
+            if (dosageStructure.IterationInterval === 7) {
+                return true;
+            }
+
+            if (dosageStructure.IterationInterval) {
+                return !dosageStructure.Week.some(week => week.Index !== 1);
+            }
+
+            return periodLength <= 7 && !dosageStructure.Week.some(week => week.Index !== 1);
         }
     }
 

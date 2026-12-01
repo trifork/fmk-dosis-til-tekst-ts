@@ -94,13 +94,19 @@ export class OldToNewDosageConverter {
                     .filter(d => !!d)
                     .sort((d1, d2) => OldToNewDosageConverter.WEEKDAYS_TO_INDEX[d1.Label] - OldToNewDosageConverter.WEEKDAYS_TO_INDEX[d2.Label]);
 
-                fixedWeeks.push({
-                    Weekday: fixedWeekDays
-                });
+                if (fixedWeekDays.length > 0) {
+                    fixedWeeks.push({
+                        Index: weekNo + 1,
+                        Weekday: fixedWeekDays
+                    });
+                }
 
-                prnWeeks.push({
-                    Weekday: prnWeekDays
-                });
+                if (prnWeekDays.length > 0) {
+                    prnWeeks.push({
+                        Index: weekNo + 1,
+                        Weekday: prnWeekDays
+                    });
+                }
             }
 
             if (fixedWeeks.find(week => week.Weekday.length > 0)) {

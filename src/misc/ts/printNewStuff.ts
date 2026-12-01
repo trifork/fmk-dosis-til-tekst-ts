@@ -196,6 +196,7 @@ const examples: DosageV2[] = [
                     IterationInterval: 7,
                     Week: [
                         {
+                            Index: 1,
                             Weekday: [
                                 {
                                     Label: "Monday",
