@@ -3,8 +3,7 @@ import { expect } from 'chai';
 import { DosageV2 } from '../../../main/ts/dosagerenderer/Dosage';
 import { DefaultDosageRendererFactory } from '../../../main/ts/dosagerenderer/DefaultDosageRendererFactory';
 
-describe('DosageRendererTest', () => {
-
+describe('translate duration minutes to human-readable', () => {
     [
         { minutes: 1, duration: "1 minut" },
         { minutes: 2, duration: "2 minutter" },
@@ -44,7 +43,7 @@ describe('DosageRendererTest', () => {
         });
     });
 
-    it.skip('test 1', () => {
+    it('fixed every second day', () => {
         const dosage: DosageV2 = {
             UnitTexts: {
                 Plural: "tabletter",
@@ -71,7 +70,7 @@ describe('DosageRendererTest', () => {
                                 }
                             }
                         }
-                    ], 
+                    ],
                     Instruction: "Bemærk: tages med rigeligt vand"
                 }
             }]
@@ -79,79 +78,7 @@ describe('DosageRendererTest', () => {
 
         const dosageRenderer = new DefaultDosageRendererFactory().getDosageRenderer({ oneLine: true });
 
-        expect(dosageRenderer.render(dosage)).to.equal("1 tablet morgen");
-
-    });
-
-    it.skip('test 2', () => {
-        const dosage: DosageV2 = {
-            UnitTexts: {
-                Plural: "tabletter",
-                Singular: "tablet"
-            },
-            DosagePeriod: [{
-                PeriodLength: 1,
-                Fixed: {
-                    IterationInterval: 1,
-                    Day: [
-                        {
-                            Index: 1,
-                            Dosage: {
-                                PartOfDayDosage: {
-                                    Morning: {
-                                        Quantity: 1
-                                    },
-                                    Evening: {
-                                        Quantity: 3
-                                    },
-                                    Night: {
-                                        Quantity: 3
-                                    }
-                                }
-                            }
-                        }
-                    ]
-                }
-            }]
-        };
-
-        const dosageRenderer = new DefaultDosageRendererFactory().getDosageRenderer({ oneLine: true });
-
-        expect(dosageRenderer.render(dosage)).to.equal("1 tablet morgen");
-
-    });
-
-    it.skip('test 2', () => {
-        const dosage: DosageV2 = {
-            UnitTexts: {
-                Plural: "tabletter",
-                Singular: "tablet"
-            },
-            DosagePeriod: [{
-                PeriodLength: 1,
-                Fixed: {
-                    IterationInterval: 1,
-                    Day: [
-                        {
-                            Index: 1,
-                            Dosage: {
-                                TimeOfDayDosage: [{
-                                    Time: { 
-                                        hour: 12,
-                                        minute: 0
-                                    }, 
-                                    Quantity: 7
-                                }],
-                            }
-                        }
-                    ]
-                }
-            }]
-        };
-
-        const dosageRenderer = new DefaultDosageRendererFactory().getDosageRenderer({ oneLine: true });
-
-        expect(dosageRenderer.render(dosage)).to.equal("1 tablet morgen");
+        expect(dosageRenderer.render(dosage)).to.equal("3 tabletter morgen, aften og nat hver 2. dag. Instruks: Bemærk: tages med rigeligt vand");
 
     });
 });
