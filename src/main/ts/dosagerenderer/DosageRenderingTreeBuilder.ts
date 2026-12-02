@@ -31,8 +31,19 @@ export class DosageRenderingTreeBuilder {
 
     public render(ctx: RenderingContext) {
         const dosage = this.moveDeprecatedStuff(this.dosage);
+        if (this.oneLine) {
+            this.ensureDosageCanBeRenderedAsOneLine(dosage);
+        }
 
         return this.renderDosage(ctx, dosage);
+    }
+
+    private ensureDosageCanBeRenderedAsOneLine(dosage: DosageV2) {
+        if (dosage.Parameter?.length) {
+            throw new OneLineDosageNotSupportedError("Dosage parameters not supported in one-line rendering");
+        }
+
+        // TODO: Check for other constructs that should not be supported in one-line rendering
     }
 
     private moveDeprecatedStuff(dosage: DosageV2) {
@@ -636,6 +647,14 @@ export class DosageRenderingTreeBuilder {
         } else if (period.PeriodLength) {
             ctx.append(`i ${period.PeriodLength} ${period.PeriodLength === 1 ? "dag" : "dage"}`)
         }
+    }
+}
+
+export class OneLineDosageNotSupportedError extends Error {
+    public constructor(message: string) {
+        super(message);
+        this.name = "OneLineDosageNotSupportedError";
+        Object.setPrototypeOf(this, OneLineDosageNotSupportedError.prototype);
     }
 }
 

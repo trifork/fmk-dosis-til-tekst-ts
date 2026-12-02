@@ -1,6 +1,7 @@
 import { expect } from "chai";
 import { DosageV2 } from "../../../main/ts/dosagerenderer/Dosage";
 import { DefaultDosageRendererFactory } from "../../../main/ts/dosagerenderer/DefaultDosageRendererFactory";
+import { OneLineDosageNotSupportedError } from "../../../main/ts/dosagerenderer/DosageRenderingTreeBuilder";
 
 describe("new dosage features, one-line rendering", () => {
     const renderer = new DefaultDosageRendererFactory().getDosageRenderer({ oneLine: true });
@@ -104,7 +105,7 @@ describe("new dosage features, one-line rendering", () => {
                 "Plural": "mg"
             }
         };
-        expect(renderer.render(dosage)).to.equal("PN-kur med startbetingelse ved feber, minimum 20 dage imellem behandlinger, antal mg i henhold til Smertetabel (første bud) 2 gange dagligt, mindst 1 time og 15 minutter imellem doser, Smertetabel første bud:  Fra værdi  Dosis/instruks      1 stk           10 mg ;     2 stk           20 mg ;    10 stk   tal med lægen ;    17 stk                 ");
+        expect(() => renderer.render(dosage)).to.throw(OneLineDosageNotSupportedError);
     });
 
     it("daily fixed unlimited dosage (variant 1)", () => {

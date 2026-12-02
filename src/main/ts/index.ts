@@ -110,6 +110,7 @@ export { DosagePeriodType } from "./dosagerenderer/Dosage";
 export { DosageRestriction } from "./dosagerenderer/Dosage";
 export { DosageStructure } from "./dosagerenderer/Dosage";
 export { DosageV2 } from "./dosagerenderer/Dosage";
+export { OneLineDosageNotSupportedError } from "./dosagerenderer/DosageRenderingTreeBuilder";
 export { DoseType } from "./dosagerenderer/Dosage";
 export { DoseUnitTexts } from "./dosagerenderer/Dosage";
 export { EpisodicTreatment } from "./dosagerenderer/Dosage";
