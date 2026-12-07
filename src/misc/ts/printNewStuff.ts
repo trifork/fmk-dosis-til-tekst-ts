@@ -123,15 +123,13 @@ const examples: DosageV2[] = [
             {
                 PeriodLength: 4,
                 Fixed: {
-                    Restriction: {
-                        MaximumDailyDose: 8,
-                        MinimumDurationBetweenDoses: 3600
-                    },
+                    MinimumDurationBetweenDoses: 3600,
                     IterationInterval: 1,
                     Day: [{
                         Index: 1,
                         Dosage: {
                             UnlimitedDayDosage: {
+                                MaximumDailyDose: 8,
                                 Quantity: 1
                             }
                         }
@@ -191,8 +189,6 @@ const examples: DosageV2[] = [
         DosagePeriod: [
             {
                 Fixed: {
-                    Restriction: {
-                    },
                     IterationInterval: 7,
                     Week: [
                         {
@@ -246,7 +242,7 @@ const examples: DosageV2[] = [
             Plural: "tabletter"
         }
     },
-    { "DosagePeriod": [{ "Fixed": { "Restriction": {}, "IterationInterval": 1, "Day": [] } }], "Precondition": {}, "UnitTexts": { "Singular": "tablet", "Plural": "tabletter" } }
+    { "DosagePeriod": [{ "Fixed": { "IterationInterval": 1, "Day": [] } }], "Precondition": {}, "UnitTexts": { "Singular": "tablet", "Plural": "tabletter" } }
 ];
 
 export function printExamples() {

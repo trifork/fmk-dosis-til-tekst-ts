@@ -74,11 +74,6 @@ export interface DosagePeriodType {
 
 export interface DosageStructure {
     /**
-    * @deprecated Use DosageStructure.MinimumDurationBetweenDoses and DosageStructure.(Day|UnspecifiedDay|Week).Dosage.UnlimitedDayDosage.MaximumDailyDose instead.
-    */
-    Restriction?: DosageRestriction;
-
-    /**
       * @isInt Mimumum number of minutes between doses
       * @minimum 1
       */
@@ -106,15 +101,6 @@ export interface DosageParametricQuantity {
     Instruction?: string;
 }
 
-export interface DosageRestriction {
-    MaximumDailyDose?: number;
-    /**
-      * @isInt MinimumDurationBetweenDoses must be specified in whole minutes
-      * @minimum 1
-      */
-    MinimumDurationBetweenDoses?: number;
-}
-
 export interface DayType {
     /**
       * @isInt Index must be specified in whole days
@@ -135,7 +121,7 @@ export interface WeekType {
       * @maximum 53
       * @description The index of the week in the period. Must be between 1 and 53.
       */
-    Index?: number;
+    Index: number;
     Weekday: Weekday[];
 }
 

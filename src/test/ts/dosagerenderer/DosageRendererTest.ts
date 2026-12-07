@@ -23,9 +23,7 @@ describe('translate duration minutes to human-readable', () => {
                 },
                 DosagePeriod: [{
                     Fixed: {
-                        Restriction: {
-                            MinimumDurationBetweenDoses: minutes
-                        },
+                        MinimumDurationBetweenDoses: minutes,
                         UnspecifiedDay: {
                             Dosage: {
                                 UnlimitedDayDosage: {

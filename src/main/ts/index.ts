@@ -107,7 +107,6 @@ export { DosageParameter } from "./dosagerenderer/Dosage";
 export { DosageParameterSchema } from "./dosagerenderer/Dosage";
 export { DosageParametricQuantity } from "./dosagerenderer/Dosage";
 export { DosagePeriodType } from "./dosagerenderer/Dosage";
-export { DosageRestriction } from "./dosagerenderer/Dosage";
 export { DosageStructure } from "./dosagerenderer/Dosage";
 export { DosageV2 } from "./dosagerenderer/Dosage";
 export { OneLineDosageNotSupportedError } from "./dosagerenderer/DosageRenderingTreeBuilder";

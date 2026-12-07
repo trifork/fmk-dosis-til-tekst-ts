@@ -30,12 +30,11 @@ export class DosageRenderingTreeBuilder {
     }
 
     public render(ctx: RenderingContext) {
-        const dosage = this.moveDeprecatedStuff(this.dosage);
         if (this.oneLine) {
-            this.ensureDosageCanBeRenderedAsOneLine(dosage);
+            this.ensureDosageCanBeRenderedAsOneLine(this.dosage);
         }
 
-        return this.renderDosage(ctx, dosage);
+        return this.renderDosage(ctx, this.dosage);
     }
 
     private ensureDosageCanBeRenderedAsOneLine(dosage: DosageV2) {
@@ -44,35 +43,6 @@ export class DosageRenderingTreeBuilder {
         }
 
         // TODO: Check for other constructs that should not be supported in one-line rendering
-    }
-
-    private moveDeprecatedStuff(dosage: DosageV2) {
-        // Move Dosage.DosagePeriod.(Fixed,PRN).Resctriction.MinimumDurationBetweenDoses -> Dosage.DosagePeriod.(Fixed,PRN).MinimumDurationBetweenDoses
-        // Move Dosage.DosagePeriod.(Fixed,PRN).Resctriction.MaximumDailyDose -> *.UnlimitedDayDosage
-        for (const period of (dosage.DosagePeriod || [])) {
-            for (const ds of [period.Fixed, period.PRN].filter(Boolean)) {
-
-                ds.Week?.forEach((week, index) => {
-                    if (week.Index == null) {
-                        week.Index = index + 1;
-                    }
-                });
-
-                if (ds.Restriction?.MaximumDailyDose) {
-                    const unlimitedDayDosages = findProperties(ds, "UnlimitedDayDosage") as UnlimitedDosageType[];
-                    for (const unlimitedDayDosage of unlimitedDayDosages) {
-                        if (!unlimitedDayDosage.MaximumDailyDose) {
-                            unlimitedDayDosage.MaximumDailyDose = ds.Restriction.MaximumDailyDose;
-                        }
-                    }
-                }
-
-                if (ds.Restriction?.MinimumDurationBetweenDoses && !ds.MinimumDurationBetweenDoses) {
-                    ds.MinimumDurationBetweenDoses = ds.Restriction?.MinimumDurationBetweenDoses;
-                }
-            }
-        }
-        return dosage;
     }
 
     private renderDosage(ctx: RenderingContext, dosage: DosageV2) {
